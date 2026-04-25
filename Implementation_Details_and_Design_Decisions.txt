@@ -1,0 +1,63 @@
+Assignment 2 - By Arika
+
+
+
+We have a struct - Gantt_Task, with which we can store all relevant information for each task that we wish to display (or edit). This is initialized with our example gantt chart, a plan for learning basic japanese, and we initialize this with an enumeration for the months for readability.
+
+Our gantt chart is displayed by calling the function "print_gantt(int);" which takes an int to correspond to the number of tasks to print, and uses the tasks array to print to console the aligned gantt chart.
+
+To map a task to the struct, we have 5 elements in the struct
+	1. name - holds a string for the task name
+	2. start_month - holds the index (1 based because of user interaction ) of the month to start the task
+	3. end_month - holds the index (1 based because of user interaction ) of the month to end the task
+	4. number_dependencies - holds an int corresponding to the number of dependencies the task has, used for looping in recursive call and for printing the dependencies onto console
+	5. dependencies_index[10] - int array holding indices corresponding to each depencency the task has (user inputs as 1 based indexing but we convert to 0 based as it makes some functionality easier.
+	   Using number_dependencies (previous element) we limit the number of elements of this array used (just in case there are extra after editing a task for example)
+
+Initially we offer the user the option to create a custom gantt chart, or to use a predefined gantt chart, and depending on the option, we set the variable num_tasks to the number of tasks in the gantt chart, and ask the user to input information for the gantt chart if necessary.
+
+
+Once the predefined gantt chart or the custom gantt chart is stored in the tasks array, our remaining code runs as a while loop, which continues until the variable "running" is not equal to 1.
+
+It begins by calling CLEAR_SCREEN which is declared in a preprocessor directive at the beginning to be system("cls") if a win32 system of system("clear") otherwise.
+Then we call the function to print the gantt chart to the console, passing the number of tasks to be printed.
+
+Then we ask the user if they want to edit/test/quit, and take string input and evaluate with strstr what option (if any) they chose.
+
+We evaluate the choice and run the appropriate code using a switch statement.
+This ends the code in the while loop, so unless they chose "quit", in which case the variable "running" is changed to 0, the while loop will trigger again, clearing screen, printing the (maybe new?) gantt chart, and offering the user with options again.
+
+
+Edit case of switch statement:
+	We declare new variables to hold the information that the user will enter, so that the gantt chart is not changed until the new/edited task is fully and legally entered in.
+	If the user ever enters an illegal value, we display an error message, along with getchar() calls so the user can read the errors, then we break out of the case, and so we start the main while loop again.
+	We ask the user for the exact name of the task to be modified/replaced, and evaluate which task this is using strcmp by looping through the tasks array]
+	We take user input for all information about the tasks, and if it is all valid, we overwrite the old task with the inputted one, then we break from the switch statement, and so we start the while loop again, clearscreening and 	printing the new gantt chart
+
+
+Test case of switch statement:
+	The code in the main just calls the "dependency(int);" function (which takes an int to correspond to the task number to check and checks it, writing to the screen).
+	This is looped so we print the test for each task in the gantt chart.
+
+Quit case:
+	We clear screen, assign the "running" variable to 0, and print ascii art, and so the next loop of the main while loop doesn't trigger (running != 1 ), and so the code ends.
+
+
+Implementation of a search for a circular array?
+	
+	Define a function, dependencies, inside which we declare an int array of 10 0s, was_checked[10], to correspond to each task, and an int flag = 0.
+	Call a second function, recursive_check, which takes the index to be checked, the array declared above, and the address of "flag".
+	After the recursive_check function evaluates, if there was a circular dependency in the tree beginning with the index to check, flag, which was passed as an address will now be -1, so we can just evaluate as an if else block.
+		-	recursive_check will print the functions to be done, in efficient order. For example, if task 8 depends on task 2, and 2 has no dependencies, if we call dependencies(8) we will get 2 -> 8 -> Done !.
+		The specification didn't ask for the critical path, but this could be easily implemented by a similar function, where the gantt is evaluated to have no circularities, then the 0 dependency tasks are evaluated, then all 			combinations of dependent tasks are looped to find the shortest sequence that completes all.
+
+	recursive_check function:
+	The idea is to simulate starting/completing each task, and if any task needs to be started twice before is is completed, then there is a circular dependency. To do this, the array was_checked, which was declared in a higher scope, 	holds ints corresponding to each task. 0 indicated the task has not been started, -1 indicated the task has been started, but is not complete, and 1 indicates that the task is complete.
+	The function has no return as this makes recursive calls much simpler, and flag is passed by reference each time - if flag everis assigned to -1, it will be -1 at the end of all calls.
+	To begin, we check if the task has already been finished. If so then the function does nothing, as the task is complete.
+	Otherwise, we check if the task has already been started (but not finished as we checked this above). If this is the case then there is a circular dependency so we set flag to -1.
+	Otherwise ( not finished, not started) the task has not been started, so we start the task (set to -1). Now we check if the task has any dependencies, and if so then we "complete" these by looping over the dependencies array.
+	If any of these were already completed then the code does nothing, if started but not completed then we flag it, otherwise we start and other tasks that need doing.
+	Once a tasks dependencies (if any) are evaluated, we print the task number + - > to indicate to the user that the task should be done now (this print can be moved above the dependencies recursive call to match the screenshot 	specifications, but I think this is a more useful output as the console tells you to do the tasks in the order you need to do them now), then change the index in the array to 1 to indicate that this task is now done.
+
+	We used two functions for this to set the scope of the array with the indices so it would exist for each recursive call but not outside each overall check of an index of the gantt chart
